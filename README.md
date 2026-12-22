@@ -38,11 +38,18 @@ function App() {
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `name` | `string` | | Accessible name of the slider (`aria-label`) |
-| `nav` | `boolean` | `false` | Show the previous/next buttons and the bullets |
+| `nav` | `boolean` | `false` | Show the previous/next buttons (and the bullets) |
+| `bullets` | `boolean` | same as `nav` | Show the bullets |
 | `animation` | `{ time?, direction?, disabled? }` | `{ time: 6000, direction: 'next' }` | Automatic animation: interval in ms, `'next'` or `'prev'`, or `disabled: true` |
+| `loop` | `boolean` | `true` | Go from the last slide back to the first; without it the arrows stop at the ends and the animation stops at the last slide |
+| `pauseOnHover` | `boolean` | `true` | Pause the animation while the mouse is over the slider |
+| `swipe` | `boolean` | `true` | Change slides by dragging with mouse, pen or touch |
+| `keyboard` | `boolean` | `true` | Change slides with the ← → keys when the focus is in the slider |
+| `height` | `number \| string` | `300px` | Height of the slider (number in px or any CSS length) |
+| `variant` | `'default' \| 'dark' \| 'minimal' \| 'rounded' \| 'glass'` | `'default'` | Ready-made style |
 | `border` | `boolean` | `false` | Border and shadow around the slider |
 | `squared` | `boolean` | `false` | Square corners |
-| `type`, `className` | `string` | | Extra classes for the root element |
+| `type`, `className`, `style` | | | Extra classes and style for the root element |
 | `labelPrev` | `string` | `'Previous slide'` | `aria-label` of the previous button |
 | `labelNext` | `string` | `'Next slide'` | `aria-label` of the next button |
 | `labelBullet` | `string` | `'Go to slide'` | `aria-label` prefix of the bullets (`Go to slide 1`) |
@@ -59,6 +66,41 @@ function App() {
 | `actived` | `boolean` | Starts as the visible slide |
 | `titleHidden` | `boolean` | Hide the title, keeping it as alt text |
 | `className` | `string` | Extra class |
+
+## Styles
+
+Ready-made styles with the `variant` prop:
+
+| Variant | Look |
+| --- | --- |
+| `default` | White round buttons and bar bullets |
+| `dark` | Dark background, dark buttons, white active bullet |
+| `minimal` | No button background, thin line bullets, square corners |
+| `rounded` | Large corners, dot bullets with a long active dot |
+| `glass` | Frosted translucent buttons and dot bullets |
+
+```tsx
+<SlideContent variant="glass" nav>...</SlideContent>
+```
+
+CSS variables, set on the slider or any parent (they also customize a variant):
+
+| Variable | Default |
+| --- | --- |
+| `--slidecontent-height` | `300px` |
+| `--slidecontent-max-width` | `1000px` |
+| `--slidecontent-radius` | `10px` |
+| `--slidecontent-background` | `#fff` |
+| `--slidecontent-transition` | `0.3s` |
+| `--slidecontent-button-color` | `#444` |
+| `--slidecontent-button-background` | `#fff` |
+| `--slidecontent-button-border` | `#444` |
+| `--slidecontent-bullet-color` | `#fff` |
+| `--slidecontent-bullet-active-color` | `rgba(68, 68, 68, 0.5)` |
+| `--slidecontent-bullet-width` | `30px` |
+| `--slidecontent-bullet-height` | `10px` |
+| `--slidecontent-title-color` | inherited |
+| `--slidecontent-title-background` | `rgba(255, 255, 255, 0.2)` |
 
 Prop animation
 ```tsx
@@ -81,6 +123,13 @@ Props border and squared
 </SlideContent>
 ```
 
+Without loop, with bullets only and a custom height
+```tsx
+<SlideContent loop={false} bullets height={400} animation={{ disabled: true }}>
+  ...
+</SlideContent>
+```
+
 Slide with link
 ```tsx
 <SlideItem
@@ -93,7 +142,9 @@ Slide with link
 
 ### How it works
 The `SlideItem` children of `SlideContent` are the slides, in order. The first one with `actived` starts visible, otherwise the first one.
-A manual change (button, bullet or swipe) restarts the animation countdown, and a swipe never opens the link of the slide.
+A manual change (button, bullet, swipe or arrow key) restarts the animation countdown, and a swipe never opens the link of the slide.
+
+Accessibility: the animation pauses while the mouse is over the slider or the focus is inside it, and does not run when the system asks for reduced motion (`prefers-reduced-motion`). Changes made by the user are announced by screen readers, the automatic ones are not.
 
 ## Development
 

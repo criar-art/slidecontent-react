@@ -3,6 +3,8 @@ import { configApp } from "./App.config";
 import { SlideContent, SlideItem } from "./main-module";
 import "./App.css";
 
+const variants = ["dark", "minimal", "rounded", "glass"] as const;
+
 const images = {
   ermelino: "/assets/ermelino.jpg",
   favela: "/assets/faveladascriancas.jpg",
@@ -73,6 +75,48 @@ function App() {
         </SlideContent>
       </NucleusBox>
 
+      <NucleusBox className="example" title="Props loop, bullets and height">
+        <NucleusCode language="tsx">{`<SlideContent name="Example 6" loop={false} bullets height={400} animation={{ disabled: true }}>
+  ...
+</SlideContent>`}</NucleusCode>
+        <SlideContent name="Example 6" loop={false} bullets height={400} animation={{ disabled: true }}>
+          <SlideItem title="Ermelino Matarazzo" img={images.ermelino} />
+          <SlideItem className="favela" title="Faith in God" img={images.favela} />
+          <SlideItem title="Moto Life" img={images.motorcycle} titleHidden />
+        </SlideContent>
+      </NucleusBox>
+
+      <NucleusBox className="example" title="Ready-made styles: prop variant">
+        <NucleusCode language="tsx">{`<SlideContent variant="dark" nav>...</SlideContent>
+<SlideContent variant="minimal" nav>...</SlideContent>
+<SlideContent variant="rounded" nav>...</SlideContent>
+<SlideContent variant="glass" nav>...</SlideContent>`}</NucleusCode>
+        {variants.map((variant) => (
+          <div className="example" key={variant}>
+            <h3>{variant}</h3>
+            <SlideContent name={`Variant ${variant}`} variant={variant} nav height={220}>
+              <SlideItem title="Ermelino Matarazzo" img={images.ermelino} />
+              <SlideItem className="favela" title="Faith in God" img={images.favela} />
+              <SlideItem title="Modern Office" img={images.newYork} titleHidden />
+            </SlideContent>
+          </div>
+        ))}
+      </NucleusBox>
+
+      <NucleusBox className="example" title="Style with CSS variables">
+        <NucleusCode language="css">{`.my-slides {
+  --slidecontent-height: 250px;
+  --slidecontent-radius: 24px;
+  --slidecontent-transition: 1s;
+  --slidecontent-button-color: #61dafb;
+  --slidecontent-bullet-active-color: #61dafb;
+}`}</NucleusCode>
+        <SlideContent className="my-slides" name="Example 7" nav>
+          <SlideItem title="Ermelino Matarazzo" img={images.ermelino} />
+          <SlideItem className="favela" title="Faith in God" img={images.favela} />
+        </SlideContent>
+      </NucleusBox>
+
       <NucleusBox className="example" title="Slides with links">
         <NucleusCode language="tsx">{`<SlideItem
   title="slidecontent-react on GitHub"
@@ -80,7 +124,7 @@ function App() {
   url="https://github.com/criar-art/slidecontent-react"
   target="_blank"
 />`}</NucleusCode>
-        <SlideContent name="Example 6" nav>
+        <SlideContent name="Example 8" nav>
           <SlideItem
             title="slidecontent-react on GitHub"
             img={images.newYork}
@@ -93,7 +137,7 @@ function App() {
 
       <NucleusBox className="example" title="Labels of the buttons">
         <NucleusCode language="tsx">{`<SlideContent
-  name="Exemplo 7"
+  name="Exemplo 9"
   nav
   labelPrev="Slide anterior"
   labelNext="Próximo slide"
@@ -102,7 +146,7 @@ function App() {
   ...
 </SlideContent>`}</NucleusCode>
         <SlideContent
-          name="Exemplo 7"
+          name="Exemplo 9"
           nav
           labelPrev="Slide anterior"
           labelNext="Próximo slide"
@@ -120,8 +164,12 @@ function App() {
           <code>actived</code> starts visible, otherwise the first one.
         </p>
         <p>
-          Slides change by the buttons, the bullets, a swipe (mouse, pen or touch) or the automatic animation, every 6
-          seconds by default. A manual change restarts the countdown.
+          Slides change by the buttons, the bullets, a swipe (mouse, pen or touch), the arrow keys or the automatic
+          animation, every 6 seconds by default. A manual change restarts the countdown.
+        </p>
+        <p>
+          The animation pauses while the mouse is over the slider or the focus is inside it, and does not run when the
+          system asks for reduced motion.
         </p>
         <p>
           The <code>onChange</code> callback receives the index of the visible slide.

@@ -91,4 +91,87 @@ describe("SlideContent", () => {
     fireEvent.pointerUp(section);
     expect(activeTitle(container)).toBe("B");
   });
+
+  it("stops at the ends without loop", () => {
+    const { container } = renderSlides({ nav: true, loop: false });
+    expect(screen.getByLabelText("Previous slide")).toBeDisabled();
+    fireEvent.click(screen.getByLabelText("Next slide"));
+    fireEvent.click(screen.getByLabelText("Next slide"));
+    expect(activeTitle(container)).toBe("C");
+    expect(screen.getByLabelText("Next slide")).toBeDisabled();
+  });
+
+  it("stops the animation at the end without loop", () => {
+    vi.useFakeTimers();
+    const { container } = renderSlides({ loop: false, animation: { time: 1000 } });
+    for (let i = 0; i < 10; i++) act(() => vi.advanceTimersByTime(1000));
+    expect(activeTitle(container)).toBe("C");
+  });
+
+  it("shows the bullets apart from the arrows", () => {
+    const { container } = renderSlides({ bullets: true });
+    expect(container.querySelector(".btn")).toBeNull();
+    expect(container.querySelectorAll(".bullet")).toHaveLength(3);
+  });
+
+  it("does not call onChange for the current slide", () => {
+    const onChange = vi.fn();
+    renderSlides({ nav: true, onChange });
+    fireEvent.click(screen.getByLabelText("Go to slide 1"));
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("sets the height and the variant", () => {
+    const { container } = renderSlides({ height: 400, variant: "glass" });
+    const section = container.querySelector(".slide-content") as HTMLElement;
+    expect(section.style.getPropertyValue("--slidecontent-height")).toBe("400px");
+    expect(section).toHaveClass("variant-glass");
+  });
+
+  it("changes slide with the arrow keys, unless keyboard is off", () => {
+    const on = renderSlides();
+    fireEvent.keyDown(on.container.querySelector(".slide-content")!, { key: "ArrowRight" });
+    expect(activeTitle(on.container)).toBe("B");
+    const off = renderSlides({ keyboard: false });
+    fireEvent.keyDown(off.container.querySelector(".slide-content")!, { key: "ArrowRight" });
+    expect(activeTitle(off.container)).toBe("A");
+  });
+
+  it("ignores swipes when swipe is off", () => {
+    const { container } = renderSlides({ swipe: false });
+    const section = container.querySelector(".slide-content")!;
+    fireEvent.pointerDown(section, { button: 0, clientX: 300 });
+    fireEvent.pointerMove(section, { clientX: 100 });
+    expect(activeTitle(container)).toBe("A");
+  });
+
+  it("pauses the animation while hovered or focused", () => {
+    vi.useFakeTimers();
+    const { container } = renderSlides({ nav: true, animation: { time: 1000 } });
+    const section = container.querySelector(".slide-content")!;
+    fireEvent.pointerEnter(section, { pointerType: "mouse" });
+    act(() => vi.advanceTimersByTime(3000));
+    expect(activeTitle(container)).toBe("A");
+    expect(container.querySelector(".slide-contents")).toHaveAttribute("aria-live", "polite");
+    fireEvent.pointerLeave(section);
+    act(() => vi.advanceTimersByTime(1000));
+    expect(activeTitle(container)).toBe("B");
+    expect(container.querySelector(".slide-contents")).toHaveAttribute("aria-live", "off");
+    fireEvent.focus(screen.getByLabelText("Next slide"));
+    act(() => vi.advanceTimersByTime(3000));
+    expect(activeTitle(container)).toBe("B");
+  });
+
+  it("does not animate when the user prefers reduced motion", () => {
+    vi.useFakeTimers();
+    const original = window.matchMedia;
+    window.matchMedia = vi.fn(() => ({ matches: true }) as MediaQueryList);
+    try {
+      const { container } = renderSlides({ animation: { time: 1000 } });
+      act(() => vi.advanceTimersByTime(3000));
+      expect(activeTitle(container)).toBe("A");
+    } finally {
+      window.matchMedia = original;
+    }
+  });
 });

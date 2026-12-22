@@ -4,7 +4,8 @@
   gap: 1rem;
 }
 
-.example p {
+.example p,
+.example h3 {
   margin: 0;
 }
 
@@ -18,4 +19,12 @@
 
 .slide-item.favela img {
   filter: saturate(2) brightness(1.2);
+}
+
+.my-slides {
+  --slidecontent-height: 250px;
+  --slidecontent-radius: 24px;
+  --slidecontent-transition: 1s;
+  --slidecontent-button-color: #61dafb;
+  --slidecontent-bullet-active-color: #61dafb;
 }
