@@ -25,6 +25,16 @@
   --slidecontent-height: 250px;
   --slidecontent-radius: 24px;
   --slidecontent-transition: 1s;
-  --slidecontent-button-color: #61dafb;
-  --slidecontent-bullet-active-color: #61dafb;
+  --slidecontent-button-color: #149eca;
+  --slidecontent-bullet-active-color: #149eca;
+}
+
+.my-slides {
+  --slidecontent-title-color: #fff;
+  --slidecontent-title-background: rgba(20, 158, 202, 0.6);
+}
+
+.my-glass {
+  --slidecontent-bullet-active-color: #149eca;
+  --slidecontent-fullscreen-background: #0b1a1f;
 }

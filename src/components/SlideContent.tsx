@@ -14,6 +14,14 @@ import {
   type SyntheticEvent,
 } from "react";
 import { SlideContext } from "./context";
+import {
+  exitFullscreen,
+  fullscreenElement,
+  fullscreenSupported,
+  isKeyboardFocus,
+  requestFullscreen,
+  subscribeFullscreen,
+} from "./fullscreen";
 import "./SlideContent.css";
 
 export interface SlideContentAnimation {
@@ -59,8 +67,14 @@ export interface SlideContentProps {
   labelPrev?: string;
   labelNext?: string;
   labelBullet?: string;
+  /** Show a button that puts the slider in fullscreen (when the browser supports it). */
+  fullscreen?: boolean;
+  labelFullscreen?: string;
+  labelExitFullscreen?: string;
   /** Index of the visible slide, after each change. */
   onChange?: (index: number) => void;
+  /** True when the slider enters fullscreen, false when it leaves. */
+  onFullscreenChange?: (fullscreen: boolean) => void;
 }
 
 const DEFAULT_TIME = 6000;
@@ -77,6 +91,10 @@ function subscribeReducedMotion(onChange: () => void) {
 }
 const getReducedMotion = () => window.matchMedia?.(REDUCED_MOTION).matches ?? false;
 const getServerReducedMotion = () => false;
+
+const noSubscribe = () => () => {};
+const getFullscreenSupported = () => fullscreenSupported(document);
+const getServerFalse = () => false;
 
 function SlideContent({
   children,
@@ -99,7 +117,11 @@ function SlideContent({
   labelPrev = "Previous slide",
   labelNext = "Next slide",
   labelBullet = "Go to slide",
+  fullscreen = false,
+  labelFullscreen = "Enter fullscreen",
+  labelExitFullscreen = "Exit fullscreen",
   onChange,
+  onFullscreenChange,
 }: SlideContentProps) {
   const slides = Children.toArray(children).filter(isValidElement) as ReactElement<{ actived?: unknown }>[];
   const count = slides.length;
@@ -112,8 +134,28 @@ function SlideContent({
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, getServerReducedMotion);
+  const root = useRef<HTMLElement>(null);
   const startX = useRef<number | null>(null);
   const dragged = useRef(false);
+
+  // Fullscreen
+  const canFullscreen = useSyncExternalStore(noSubscribe, getFullscreenSupported, getServerFalse);
+  const isFullscreen = useSyncExternalStore(
+    subscribeFullscreen,
+    () => root.current !== null && fullscreenElement(document) === root.current,
+    getServerFalse,
+  );
+  const wasFullscreen = useRef(isFullscreen);
+  useEffect(() => {
+    if (wasFullscreen.current === isFullscreen) return;
+    wasFullscreen.current = isFullscreen;
+    onFullscreenChange?.(isFullscreen);
+  }, [isFullscreen, onFullscreenChange]);
+
+  const toggleFullscreen = () => {
+    if (!root.current) return;
+    return isFullscreen ? exitFullscreen(document) : requestFullscreen(root.current);
+  };
 
   /** Shows the slide at `index`; returns false when there is nowhere to go. */
   const go = (index: number) => {
@@ -180,6 +222,11 @@ function SlideContent({
     setHovered(false);
   };
 
+  // Keyboard focus pauses the animation; a mouse click on a button does not
+  const onFocus = (event: FocusEvent) => {
+    if (isKeyboardFocus(event.target)) setFocused(true);
+  };
+
   const onBlur = (event: FocusEvent) => {
     if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
   };
@@ -207,6 +254,7 @@ function SlideContent({
     border && "border",
     squared && "squared",
     swipe && "swipe",
+    isFullscreen && "is-fullscreen",
   ]
     .filter(Boolean)
     .join(" ");
@@ -221,6 +269,7 @@ function SlideContent({
 
   return (
     <section
+      ref={root}
       id={id}
       className={classes}
       style={rootStyle}
@@ -232,7 +281,7 @@ function SlideContent({
       onPointerCancel={onPointerUp}
       onPointerEnter={onPointerEnter}
       onPointerLeave={onPointerLeave}
-      onFocus={() => setFocused(true)}
+      onFocus={onFocus}
       onBlur={onBlur}
       onKeyDown={onKeyDown}
       onClickCapture={onClickCapture}
@@ -270,6 +319,22 @@ function SlideContent({
             </svg>
           </button>
         </div>
+      )}
+      {fullscreen && canFullscreen && (
+        <button
+          className="fullscreen-btn"
+          type="button"
+          aria-label={isFullscreen ? labelExitFullscreen : labelFullscreen}
+          onClick={toggleFullscreen}
+        >
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            {isFullscreen ? (
+              <path fill="currentColor" d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z" />
+            ) : (
+              <path fill="currentColor" d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z" />
+            )}
+          </svg>
+        </button>
       )}
       {(bullets ?? isTrue(nav)) && (
         <div className="slide-bullets">

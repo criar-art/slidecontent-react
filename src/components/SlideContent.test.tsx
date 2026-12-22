@@ -157,8 +157,20 @@ describe("SlideContent", () => {
     act(() => vi.advanceTimersByTime(1000));
     expect(activeTitle(container)).toBe("B");
     expect(container.querySelector(".slide-contents")).toHaveAttribute("aria-live", "off");
-    fireEvent.focus(screen.getByLabelText("Next slide"));
+    // keyboard focus (focus-visible) pauses
+    act(() => screen.getByLabelText("Next slide").focus());
     act(() => vi.advanceTimersByTime(3000));
+    expect(activeTitle(container)).toBe("B");
+  });
+
+  it("keeps animating after a mouse click on a button", () => {
+    vi.useFakeTimers();
+    const { container } = renderSlides({ nav: true, animation: { time: 1000 } });
+    const next = screen.getByLabelText("Next slide");
+    // a mouse click focuses the button without :focus-visible
+    vi.spyOn(next, "matches").mockReturnValue(false);
+    fireEvent.focus(next);
+    act(() => vi.advanceTimersByTime(1000));
     expect(activeTitle(container)).toBe("B");
   });
 
@@ -173,5 +185,58 @@ describe("SlideContent", () => {
     } finally {
       window.matchMedia = original;
     }
+  });
+
+  describe("fullscreen", () => {
+    let current: Element | null = null;
+    const fire = () => document.dispatchEvent(new Event("fullscreenchange"));
+
+    beforeEach(() => {
+      current = null;
+      Object.defineProperty(document, "fullscreenEnabled", { configurable: true, value: true });
+      Object.defineProperty(document, "fullscreenElement", { configurable: true, get: () => current });
+      HTMLElement.prototype.requestFullscreen = function (this: HTMLElement) {
+        // the element asking for fullscreen becomes the fullscreen element
+        // eslint-disable-next-line @typescript-eslint/no-this-alias
+        current = this;
+        fire();
+        return Promise.resolve();
+      };
+      document.exitFullscreen = () => {
+        current = null;
+        fire();
+        return Promise.resolve();
+      };
+    });
+
+    afterEach(() => {
+      delete (document as { fullscreenEnabled?: boolean }).fullscreenEnabled;
+      delete (document as { fullscreenElement?: Element | null }).fullscreenElement;
+      delete (HTMLElement.prototype as { requestFullscreen?: unknown }).requestFullscreen;
+      delete (document as { exitFullscreen?: unknown }).exitFullscreen;
+    });
+
+    it("shows the button only with the fullscreen prop", () => {
+      renderSlides();
+      expect(screen.queryByLabelText("Enter fullscreen")).toBeNull();
+      renderSlides({ fullscreen: true, labelFullscreen: "Tela cheia" });
+      expect(screen.getByLabelText("Tela cheia")).toBeInTheDocument();
+    });
+
+    it("enters and leaves fullscreen and calls onFullscreenChange", async () => {
+      const onFullscreenChange = vi.fn();
+      const { container } = renderSlides({ fullscreen: true, onFullscreenChange });
+      await act(async () => fireEvent.click(screen.getByLabelText("Enter fullscreen")));
+      expect(container.querySelector(".slide-content")).toHaveClass("is-fullscreen");
+      await act(async () => fireEvent.click(screen.getByLabelText("Exit fullscreen")));
+      expect(container.querySelector(".slide-content")).not.toHaveClass("is-fullscreen");
+      expect(onFullscreenChange.mock.calls).toEqual([[true], [false]]);
+    });
+
+    it("hides the button when the browser has no fullscreen", () => {
+      Object.defineProperty(document, "fullscreenEnabled", { configurable: true, value: false });
+      renderSlides({ fullscreen: true });
+      expect(screen.queryByLabelText("Enter fullscreen")).toBeNull();
+    });
   });
 });

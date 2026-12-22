@@ -46,8 +46,16 @@ export interface SlideContentProps {
   labelNext?: string;
   /** aria-label prefix of the bullets (default "Go to slide"). */
   labelBullet?: string;
+  /** Show a button that puts the slider in fullscreen (when the browser supports it). */
+  fullscreen?: boolean;
+  /** aria-label of the fullscreen button (default "Enter fullscreen"). */
+  labelFullscreen?: string;
+  /** aria-label of the fullscreen button in fullscreen (default "Exit fullscreen"). */
+  labelExitFullscreen?: string;
   /** Index of the visible slide, after each change. */
   onChange?: (index: number) => void;
+  /** True when the slider enters fullscreen, false when it leaves. */
+  onFullscreenChange?: (fullscreen: boolean) => void;
 }
 
 export interface SlideItemProps {
