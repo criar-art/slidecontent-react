@@ -1,0 +1,40 @@
+.example {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.example p,
+.example h3 {
+  margin: 0;
+}
+
+.example .slide-content {
+  width: 100%;
+}
+
+.slide-item.favela h1 {
+  font-family: "Great Vibes", cursive;
+}
+
+.slide-item.favela img {
+  filter: saturate(2) brightness(1.2);
+}
+
+.my-slides {
+  --slidecontent-height: 250px;
+  --slidecontent-radius: 24px;
+  --slidecontent-transition: 1s;
+  --slidecontent-button-color: #149eca;
+  --slidecontent-bullet-active-color: #149eca;
+}
+
+.my-slides {
+  --slidecontent-title-color: #fff;
+  --slidecontent-title-background: rgba(20, 158, 202, 0.6);
+}
+
+.my-glass {
+  --slidecontent-bullet-active-color: #149eca;
+  --slidecontent-fullscreen-background: #0b1a1f;
+}
