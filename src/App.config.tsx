@@ -2,6 +2,7 @@ import pkg from "../package.json";
 
 export const configApp = {
   name: "slidecontent-react",
+  packageManagers: ['pnpm', 'yarn', 'bun'] as const,
   npm: "https://www.npmjs.com/package/slidecontent-react",
   github: "https://github.com/criar-art/slidecontent-react",
   appVersion: pkg.version,
