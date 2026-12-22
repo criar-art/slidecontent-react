@@ -1,0 +1,21 @@
+.example {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.example p {
+  margin: 0;
+}
+
+.example .slide-content {
+  width: 100%;
+}
+
+.slide-item.favela h1 {
+  font-family: "Great Vibes", cursive;
+}
+
+.slide-item.favela img {
+  filter: saturate(2) brightness(1.2);
+}

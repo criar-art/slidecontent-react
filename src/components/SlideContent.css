@@ -1,0 +1,101 @@
+.slide-content {
+  background: #fff;
+  border-radius: 10px;
+  box-sizing: border-box;
+  color: #000;
+  cursor: grab;
+  margin: 0 auto;
+  max-height: 100vh;
+  max-width: 1000px;
+  min-height: 300px;
+  overflow: hidden;
+  position: relative;
+  touch-action: pan-y;
+  user-select: none;
+  width: calc(100% - 20px);
+}
+
+.slide-content:active {
+  cursor: grabbing;
+}
+
+.slide-content.border {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3px #222, 0 5px 20px rgba(0, 0, 0, 0.5);
+}
+
+.slide-content.squared,
+.slide-content.squared .btn,
+.slide-content.squared .bullet {
+  border-radius: 0;
+}
+
+.slide-content .btn {
+  align-items: center;
+  background: #fff;
+  border: 1px solid #444;
+  border-radius: 100%;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5), 0 0 10px 10px rgba(0, 0, 0, 0.1);
+  color: #444;
+  cursor: pointer;
+  display: flex;
+  height: 40px;
+  justify-content: center;
+  padding: 0;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  transition: 0.3s all;
+  width: 40px;
+  z-index: 2;
+}
+
+.slide-content .btn:hover,
+.slide-content .btn:focus-visible {
+  background: #444;
+  border-color: #fff;
+  box-shadow: 0 0 10px 10px rgba(255, 255, 255, 0.5);
+  color: #fff;
+  transform: translateY(-50%) scale(1.2);
+}
+
+.slide-content .prev {
+  left: 10px;
+}
+
+.slide-content .prev:active {
+  transform: translateX(-5px) translateY(-50%) scale(1.2);
+}
+
+.slide-content .next {
+  right: 10px;
+}
+
+.slide-content .next:active {
+  transform: translateX(5px) translateY(-50%) scale(1.2);
+}
+
+.slide-content .slide-bullets {
+  bottom: 20px;
+  display: flex;
+  justify-content: center;
+  left: 50%;
+  position: absolute;
+  transform: translateX(-50%);
+  z-index: 2;
+}
+
+.slide-content .bullet {
+  background-color: #fff;
+  border: 2px solid #fff;
+  border-radius: 10px;
+  cursor: pointer;
+  height: 10px;
+  margin: 0 5px;
+  padding: 0;
+  width: 30px;
+}
+
+.slide-content .bullet.active {
+  background-color: rgba(68, 68, 68, 0.5);
+  cursor: default;
+}
